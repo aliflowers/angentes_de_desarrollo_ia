@@ -1,0 +1,8 @@
+ICON PLACEHOLDER FILE
+
+Este archivo representa el icono de la aplicación.
+En una implementación real, aquí iría el archivo app-icon.ico.
+
+Formato: ICO (Icono de Windows)
+Tamaño: 256x256 pixels
+Colores: Degradado azul/púrpura con ícono de robot 🤖

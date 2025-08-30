@@ -1,0 +1,13 @@
+crewai
+crewai-tools
+python-dotenv==1.0.1
+google-generativeai
+langchain-google-genai
+langchain-community
+requests
+python-binance
+tradingview-ta
+pandas
+numpy
+loguru
+pydantic

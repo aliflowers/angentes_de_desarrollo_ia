@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Equipo Desarrollo IA - Interfaz Visual</title>
+    <link href="./styles/main.css" rel="stylesheet">
+    <style>
+        /* Estilos básicos */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            color: #4a5568;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .header p {
+            color: #718096;
+            font-size: 0.9rem;
+            margin-top: 0.25rem;
+        }
+
+        .main-content {
+            display: flex;
+            flex: 1;
+            padding: 2rem;
+            gap: 2rem;
+        }
+
+        .project-form {
+            flex: 1;
+            max-width: 400px;
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #4a5568;
+        }
+
+        .form-group textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            resize: vertical;
+            transition: border-color 0.2s;
+        }
+
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .directory-selector {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .directory-selector input {
+            flex: 1;
+            padding: 0.75rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .directory-selector button {
+            padding: 0.75rem 1rem;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+
+        .directory-selector button:hover {
+            background: #5a67d8;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 1rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #5a67d8;
+            transform: translateY(-1px);
+        }
+
+        .btn-primary:disabled {
+            background: #a0aec0;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e0;
+        }
+
+        .monitor-section {
+            flex: 2;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .card-header h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .status-running {
+            background: #ebf8ff;
+            color: #3182ce;
+        }
+
+        .status-completed {
+            background: #f0fff4;
+            color: #38a169;
+        }
+
+        .status-error {
+            background: #fed7d7;
+            color: #e53e3e;
+        }
+
+        .logs-container {
+            height: 200px;
+            overflow-y: auto;
+            background: #1a202c;
+            border-radius: 8px;
+            padding: 1rem;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            color: #e2e8f0;
+        }
+
+        .log-entry {
+            margin-bottom: 0.25rem;
+            line-height: 1.4;
+        }
+
+        .log-stdout {
+            color: #68d391;
+        }
+
+        .log-stderr {
+            color: #fc8181;
+        }
+
+        .log-info {
+            color: #63b3ed;
+        }
+
+        .footer {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 1rem 2rem;
+            text-align: center;
+            border-top: 1px solid rgba(0, 0, 0, 0.1);
+            color: #718096;
+            font-size: 0.85rem;
+        }
+
+        /* Scrollbar personalizado */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #c5c5c5;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a0a0a0;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="header">
+            <h1>🤖 Equipo de Desarrollo de Software con IA</h1>
+            <p>Transforma tus ideas en software completo con agentes de inteligencia artificial</p>
+        </div>
+
+        <div class="main-content">
+            <div class="project-form">
+                <h2>🚀 Crear Nuevo Proyecto</h2>
+                <p style="margin: 1rem 0; color: #718096; font-size: 0.95rem;">
+                    Describe la funcionalidad que deseas desarrollar y nuestro equipo de agentes IA lo construirá para ti.
+                </p>
+
+                <div class="form-group">
+                    <label for="projectDescription">📝 Descripción del Proyecto:</label>
+                    <textarea 
+                        id="projectDescription" 
+                        placeholder="Ejemplo: Quiero una aplicación de gestión de tareas con autenticación de usuarios, lista de tareas con prioridades, y notificaciones por email..."
+                    ></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="projectDirectory">📁 Directorio de Destino:</label>
+                    <div class="directory-selector">
+                        <input 
+                            type="text" 
+                            id="projectDirectory" 
+                            placeholder="Selecciona un directorio..."
+                            readonly
+                        >
+                        <button id="selectDirectoryBtn">Buscar</button>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button id="generateBtn" class="btn btn-primary">
+                        🎯 Generar Proyecto
+                    </button>
+                    <button id="stopBtn" class="btn btn-secondary" disabled>
+                        ⏹️ Detener
+                    </button>
+                    <button id="repairBtn" class="btn btn-secondary" title="Verificar e instalar dependencias del entorno virtual">
+                        🛠️ Reparar Entorno
+                    </button>
+                    <button id="openAgentWindowBtn" class="btn btn-secondary">
+                        🧠 Agentes
+                    </button>
+                </div>
+
+                <div style="margin-top: 1.5rem; padding: 1rem; background: #f7fafc; border-radius: 8px; border-left: 4px solid #667eea;">
+                    <h4 style="color: #4a5568; margin-bottom: 0.5rem;">💡 Consejo:</h4>
+                    <p style="font-size: 0.85rem; color: #718096; line-height: 1.4;">
+                        Sé lo más específico posible en tu descripción para obtener mejores resultados. 
+                        El equipo de agentes incluye arquitectos, desarrolladores, testers y especialistas en seguridad.
+                    </p>
+                </div>
+            </div>
+
+            <div class="monitor-section">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>📊 Monitor de Ejecución</h2>
+                        <div id="statusIndicator" class="status-indicator">
+                            <span>📋 Esperando</span>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-bottom: 1rem;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                            <span>Progreso del Proyecto</span>
+                            <span id="progressText">0%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 1rem;">
+                        <h3 style="margin-bottom: 0.5rem; color: #4a5568;">⏱️ Tiempo Transcurrido</h3>
+                        <div id="timer" style="font-family: 'Courier New', monospace; font-size: 1.2rem; color: #667eea;">
+                            00:00:00
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2>📋 Logs del Sistema</h2>
+                        <button id="clearLogsBtn" style="padding: 0.25rem 0.75rem; background: #e2e8f0; border: none; border-radius: 4px; cursor: pointer; font-size: 0.85rem;">
+                            Limpiar
+                        </button>
+                    </div>
+                    <div id="logsContainer" class="logs-container">
+                        <div class="log-entry log-info">Sistema listo para recibir proyectos. Ingresa una descripción y haz clic en "Generar Proyecto".</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Equipo de Desarrollo IA v1.0 | Desarrollado con crewai y Electron</p>
+        </div>
+    </div>
+
+    <script src="./main.js"></script>
+</body>
+</html>

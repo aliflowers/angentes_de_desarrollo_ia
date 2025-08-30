@@ -1,0 +1,18 @@
+{
+  "appName": "Equipo Desarrollo IA",
+  "appId": "com.equipo.desarrollo.ia",
+  "version": "1.0.0",
+  "author": "Cline, IA de Asistencia en Software",
+  "description": "Aplicación de escritorio para el Equipo de Desarrollo de Software con IA",
+  "icon": "assets/app-icon.ico",
+  "executable": "EquipoDesarrolloIA.exe",
+  "installDir": "%APPDATA%\\EquipoDesarrolloIA",
+  "desktopShortcut": true,
+  "startMenuShortcut": true,
+  "autoStart": true,
+  "uninstallRegistryKey": "EquipoDesarrolloIA",
+  "providers": {
+    "electron": "^25.0.0",
+    "node": ">=16.0.0"
+  }
+}

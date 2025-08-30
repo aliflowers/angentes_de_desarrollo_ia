@@ -1,0 +1,61 @@
+{
+  "appId": "com.equipo.desarrollo.ia",
+  "productName": "Equipo Desarrollo IA",
+  "directories": {
+    "output": "dist"
+  },
+  "files": [
+    "src/**/*",
+    "node_modules/**/*",
+    "package.json",
+    "!**/*.map",
+    "!**/*.md"
+  ],
+  "win": {
+    "target": [
+      {
+        "target": "nsis",
+        "arch": [
+          "x64"
+        ]
+      }
+    ],
+    "icon": "assets/icon.ico"
+  },
+  "nsis": {
+    "oneClick": false,
+    "allowToChangeInstallationDirectory": true,
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true
+  },
+  "extraResources": [
+    {
+      "from": "../requirements.txt",
+      "to": "resources/requirements.txt"
+    },
+    {
+      "from": "../main.py",
+      "to": "resources/main.py"
+    },
+    {
+      "from": "../agents/",
+      "to": "resources/agents/"
+    },
+    {
+      "from": "../tasks/",
+      "to": "resources/tasks/"
+    },
+    {
+      "from": "../tools/",
+      "to": "resources/tools/"
+    },
+    {
+      "from": "../configs/",
+      "to": "resources/configs/"
+    },
+    {
+      "from": "../utils/",
+      "to": "resources/utils/"
+    }
+  ]
+}

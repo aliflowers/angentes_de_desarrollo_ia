@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Razonamiento de Agentes - Equipo Desarrollo IA</title>
+    <style>
+        /* Estilos para la ventana de agentes */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1a202c;
+            color: #e2e8f0;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .agent-window-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        .header {
+            background: rgba(26, 32, 44, 0.95);
+            padding: 1rem;
+            border-bottom: 1px solid #2d3748;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .view-selector {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .view-btn {
+            padding: 0.5rem 1rem;
+            background: #2d3748;
+            color: #e2e8f0;
+            border: 1px solid #4a5568;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .view-btn.active {
+            background: #667eea;
+            border-color: #667eea;
+        }
+
+        .view-btn:hover:not(.active) {
+            background: #4a5568;
+        }
+
+        .main-content {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: rgba(26, 32, 44, 0.8);
+            border-right: 1px solid #2d3748;
+            overflow-y: auto;
+        }
+
+        .agent-list {
+            list-style: none;
+        }
+
+        .agent-item {
+            padding: 1rem;
+            border-bottom: 1px solid #2d3748;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .agent-item:hover {
+            background: rgba(74, 85, 104, 0.3);
+        }
+
+        .agent-item.active {
+            background: rgba(102, 126, 234, 0.2);
+            border-left: 3px solid #667eea;
+        }
+
+        .agent-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
+
+        .agent-atlas { background: linear-gradient(135deg, #667eea, #764ba2); }
+        .agent-helios { background: linear-gradient(135deg, #f093fb, #f5576c); }
+        .agent-nova { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+        .agent-orion { background: linear-gradient(135deg, #43e97b, #38f9d7); }
+        .agent-krono { background: linear-gradient(135deg, #fa709a, #fee140); }
+        .agent-devops { background: linear-gradient(135deg, #a8edea, #fed6e3); }
+        .agent-securis { background: linear-gradient(135deg, #5ee7df, #b490ca); }
+
+        .agent-info {
+            flex: 1;
+        }
+
+        .agent-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .agent-role {
+            font-size: 0.75rem;
+            color: #a0aec0;
+            margin-top: 0.1rem;
+        }
+
+        .agent-status {
+            font-size: 0.7rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 10px;
+            background: #2d3748;
+        }
+
+        .agent-status.active {
+            background: #48bb78;
+            color: white;
+        }
+
+        .content-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .content-header {
+            padding: 1rem;
+            border-bottom: 1px solid #2d3748;
+            background: rgba(26, 32, 44, 0.9);
+        }
+
+        .agent-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .agent-main-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .agent-details {
+            flex: 1;
+        }
+
+        .agent-main-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .agent-main-role {
+            font-size: 0.9rem;
+            color: #a0aec0;
+            margin-bottom: 0.5rem;
+        }
+
+        .agent-stats {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.8rem;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .content-body {
+            flex: 1;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tabs {
+            display: flex;
+            background: rgba(26, 32, 44, 0.9);
+            border-bottom: 1px solid #2d3748;
+        }
+
+        .tab {
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            font-size: 0.9rem;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .tab.active {
+            border-bottom: 2px solid #667eea;
+            color: #667eea;
+        }
+
+        .tab:hover:not(.active) {
+            background: rgba(74, 85, 104, 0.3);
+        }
+
+        .tab-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+        }
+
+        .reasoning-stream {
+            background: rgba(18, 18, 18, 0.7);
+            border-radius: 8px;
+            padding: 1rem;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            height: 300px;
+            overflow-y: auto;
+            margin-bottom: 1rem;
+        }
+
+        .reasoning-entry {
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #2d3748;
+        }
+
+        .reasoning-entry:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .reasoning-timestamp {
+            color: #718096;
+            font-size: 0.75rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .reasoning-content {
+            color: #e2e8f0;
+            white-space: pre-wrap;
+        }
+
+        .reasoning-highlight {
+            background: rgba(102, 126, 234, 0.1);
+            border-left: 3px solid #667eea;
+            padding: 0.5rem;
+            margin: 0.5rem 0;
+            border-radius: 0 4px 4px 0;
+        }
+
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+            background: rgba(18, 18, 18, 0.7);
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .chat-message {
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .chat-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.7rem;
+            flex-shrink: 0;
+        }
+
+        .chat-content {
+            flex: 1;
+        }
+
+        .chat-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .chat-agent {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .chat-timestamp {
+            font-size: 0.7rem;
+            color: #718096;
+        }
+
+        .chat-text {
+            font-size: 0.9rem;
+            line-height: 1.4;
+            color: #e2e8f0;
+            white-space: pre-wrap;
+        }
+
+        .tasks-list {
+            background: rgba(18, 18, 18, 0.7);
+            border-radius: 8px;
+            padding: 1rem;
+        }
+
+        .task-item {
+            padding: 0.75rem;
+            border-bottom: 1px solid #2d3748;
+            margin-bottom: 0.5rem;
+        }
+
+        .task-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+
+        .task-title {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            color: #667eea;
+        }
+
+        .task-status {
+            font-size: 0.8rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 10px;
+            display: inline-block;
+            margin-top: 0.25rem;
+        }
+
+        .status-pending {
+            background: #2d3748;
+            color: #a0aec0;
+        }
+
+        .status-running {
+            background: #3182ce;
+            color: white;
+        }
+
+        .status-completed {
+            background: #38a169;
+            color: white;
+        }
+
+        .tools-used {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #2d3748;
+        }
+
+        .tools-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #e2e8f0;
+        }
+
+        .tool-tag {
+            display: inline-block;
+            background: #2d3748;
+            color: #a0aec0;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            margin-right: 0.25rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .empty-state {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: #718096;
+            font-style: italic;
+        }
+
+        /* Scrollbar personalizado */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #1a202c;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #2d3748;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4a5568;
+        }
+    </style>
+</head>
+<body>
+    <div class="agent-window-container">
+        <div class="header">
+            <h1>🧠 Razonamiento de Agentes IA</h1>
+            <div class="view-selector">
+                <button id="openLlmManagerBtn" class="view-btn">⚙️ Gestor LLM</button>
+                <button class="view-btn active" data-view="individual">Individual</button>
+                <button class="view-btn" data-view="collective">Colectivo</button>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="sidebar">
+                <ul class="agent-list">
+                    <li class="agent-item active" data-agent="atlas">
+                        <div class="agent-avatar agent-atlas">A</div>
+                        <div class="agent-info">
+                            <div class="agent-name">Atlas</div>
+                            <div class="agent-role">Arquitecto de Sistemas</div>
+                        </div>
+                        <div class="agent-status active">Activo</div>
+                    </li>
+                    <li class="agent-item" data-agent="helios">
+                        <div class="agent-avatar agent-helios">H</div>
+                        <div class="agent-info">
+                            <div class="agent-name">Helios</div>
+                            <div class="agent-role">Desarrollador Backend</div>
+                        </div>
+                        <div class="agent-status">Inactivo</div>
+                    </li>
+                    <li class="agent-item" data-agent="nova">
+                        <div class="agent-avatar agent-nova">N</div>
+                        <div class="agent-info">
+                            <div class="agent-name">Nova</div>
+                            <div class="agent-role">Desarrolladora Frontend</div>
+                        </div>
+                        <div class="agent-status">Inactivo</div>
+                    </li>
+                    <li class="agent-item" data-agent="orion">
+                        <div class="agent-avatar agent-orion">O</div>
+                        <div class="agent-info">
+                            <div class="agent-name">Orion</div>
+                            <div class="agent-role">Ingeniero de Pruebas</div>
+                        </div>
+                        <div class="agent-status">Inactivo</div>
+                    </li>
+                    <li class="agent-item" data-agent="krono">
+                        <div class="agent-avatar agent-krono">K</div>
+                        <div class="agent-info">
+                            <div class="agent-name">Krono</div>
+                            <div class="agent-role">Project Manager</div>
+                        </div>
+                        <div class="agent-status">Activo</div>
+                    </li>
+                    <li class="agent-item" data-agent="devops">
+                        <div class="agent-avatar agent-devops">D</div>
+                        <div class="agent-info">
+                            <div class="agent-name">DevOps</div>
+                            <div class="agent-role">Especialista DevOps</div>
+                        </div>
+                        <div class="agent-status">Inactivo</div>
+                    </li>
+                    <li class="agent-item" data-agent="securis">
+                        <div class="agent-avatar agent-securis">S</div>
+                        <div class="agent-info">
+                            <div class="agent-name">Securis</div>
+                            <div class="agent-role">Especialista en Seguridad</div>
+                        </div>
+                        <div class="agent-status">Inactivo</div>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="content-area">
+                <div class="content-header">
+                    <div class="agent-header">
+                        <div class="agent-main-avatar agent-atlas">A</div>
+                        <div class="agent-details">
+                            <div class="agent-main-name">Atlas</div>
+                            <div class="agent-main-role">Arquitecto de Sistemas</div>
+                            <div class="agent-stats">
+                                <div class="stat-item">
+                                    <span>🎯</span>
+                                    <span>3 Tareas Asignadas</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span>⚙️</span>
+                                    <span>2 Herramientas Activas</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span>⚡</span>
+                                    <span>Activo Ahora</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tabs">
+                    <div class="tab active" data-tab="reasoning">Razonamiento</div>
+                    <div class="tab" data-tab="chat">Chat en Vivo</div>
+                    <div class="tab" data-tab="tasks">Tareas</div>
+                </div>
+
+                <div class="content-body">
+                    <div class="tab-content" id="reasoning-tab">
+                        <div class="reasoning-stream">
+                            <div class="reasoning-entry">
+                                <div class="reasoning-timestamp">[14:32:15]</div>
+                                <div class="reasoning-content">Analizando requerimiento del usuario: "Quiero una aplicación de gestión de tareas con autenticación de usuarios, lista de tareas con prioridades, y notificaciones por email"</div>
+                                <div class="reasoning-highlight">Identificando stack tecnológico apropiado para una aplicación de gestión de tareas escalable...</div>
+                            </div>
+                            <div class="reasoning-entry">
+                                <div class="reasoning-timestamp">[14:32:22]</div>
+                                <div class="reasoning-content">Considerando arquitectura de microservicios vs monolítica. Dado el alcance del proyecto, una arquitectura modular sería más apropiada.</div>
+                                <div class="reasoning-highlight">Decisión: Arquitectura modular con separación clara de responsabilidades entre frontend y backend.</div>
+                            </div>
+                            <div class="reasoning-entry">
+                                <div class="reasoning-timestamp">[14:32:35]</div>
+                                <div class="reasoning-content">Diseñando esquema de base de datos para usuarios y tareas. Considerando relaciones, índices y constraints.</div>
+                                <div class="reasoning-highlight">Definiendo modelo de datos con tablas de usuarios, tareas, prioridades y notificaciones.</div>
+                            </div>
+                        </div>
+
+                        <div class="tasks-list">
+                            <div class="task-item">
+                                <div class="task-title">Diseñar arquitectura del sistema</div>
+                                <div class="task-description">Crear documento técnico con stack tecnológico, arquitectura y especificaciones</div>
+                                <div class="task-status status-completed">Completada</div>
+                            </div>
+                            <div class="task-item">
+                                <div class="task-title">Especificar API REST</div>
+                                <div class="task-description">Definir endpoints, métodos HTTP, estructuras de datos y autenticación</div>
+                                <div class="task-status status-running">En Progreso</div>
+                            </div>
+                            <div class="task-item">
+                                <div class="task-title">Diseñar base de datos</div>
+                                <div class="task-description">Crear esquema ER y definir relaciones entre tablas</div>
+                                <div class="task-status status-pending">Pendiente</div>
+                            </div>
+
+                            <div class="tools-used">
+                                <div class="tools-title">Herramientas Utilizadas:</div>
+                                <div class="tool-tag">WebSearchTool</div>
+                                <div class="tool-tag">CodeAnalyzerTool</div>
+                                <div class="tool-tag">SecurityScannerTool</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-content" id="chat-tab" style="display: none;">
+                        <div class="chat-container">
+                            <div class="chat-messages">
+                                <div class="chat-message">
+                                    <div class="chat-avatar agent-krono">K</div>
+                                    <div class="chat-content">
+                                        <div class="chat-header">
+                                            <div class="chat-agent">Krono (PM)</div>
+                                            <div class="chat-timestamp">14:30:12</div>
+                                        </div>
+                                        <div class="chat-text">Atlas, necesito la arquitectura para comenzar la planificación del proyecto.</div>
+                                    </div>
+                                </div>
+                                <div class="chat-message">
+                                    <div class="chat-avatar agent-atlas">A</div>
+                                    <div class="chat-content">
+                                        <div class="chat-header">
+                                            <div class="chat-agent">Atlas (Arquitecto)</div>
+                                            <div class="chat-timestamp">14:30:25</div>
+                                        </div>
+                                        <div class="chat-text">Trabajando en ello. ¿Requisitos específicos de escalabilidad?</div>
+                                    </div>
+                                </div>
+                                <div class="chat-message">
+                                    <div class="chat-avatar agent-krono">K</div>
+                                    <div class="chat-content">
+                                        <div class="chat-header">
+                                            <div class="chat-agent">Krono (PM)</div>
+                                            <div class="chat-timestamp">14:30:38</div>
+                                        </div>
+                                        <div class="chat-text">Sí, planeamos 100k usuarios diarios. Necesitamos alta disponibilidad.</div>
+                                    </div>
+                                </div>
+                                <div class="chat-message">
+                                    <div class="chat-avatar agent-atlas">A</div>
+                                    <div class="chat-content">
+                                        <div class="chat-header">
+                                            <div class="chat-agent">Atlas (Arquitecto)</div>
+                                            <div class="chat-timestamp">14:31:05</div>
+                                        </div>
+                                        <div class="chat-text">Entendido. Diseñando con ese objetivo. Considerando Redis para caching y PostgreSQL para datos principales.</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-content" id="tasks-tab" style="display: none;">
+                        <div class="empty-state">
+                            Selecciona un agente para ver sus tareas específicas
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../renderer/agent-window.js"></script>
+</body>
+</html>

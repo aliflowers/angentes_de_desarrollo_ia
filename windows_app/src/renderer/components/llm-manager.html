@@ -1,0 +1,1089 @@
+<!-- windows_app/src/renderer/components/llm-manager.html -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de LLMs - Equipo Desarrollo IA</title>
+    <style>
+        /* Estilos para el gestor de LLMs */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1a202c;
+            color: #e2e8f0;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .llm-manager-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        .header {
+            background: rgba(26, 32, 44, 0.95);
+            padding: 1rem;
+            border-bottom: 1px solid #2d3748;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5a67d8;
+        }
+
+        .btn-secondary {
+            background: #2d3748;
+            color: #e2e8f0;
+            border: 1px solid #4a5568;
+        }
+
+        .btn-secondary:hover {
+            background: #4a5568;
+        }
+
+        .main-content {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: rgba(26, 32, 44, 0.8);
+            border-right: 1px solid #2d3748;
+            overflow-y: auto;
+        }
+
+        .provider-list {
+            list-style: none;
+        }
+
+        .provider-item {
+            padding: 1rem;
+            border-bottom: 1px solid #2d3748;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .provider-item:hover {
+            background: rgba(74, 85, 104, 0.3);
+        }
+
+        .provider-item.active {
+            background: rgba(102, 126, 234, 0.2);
+            border-left: 3px solid #667eea;
+        }
+
+        .provider-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
+
+        .provider-google { background: linear-gradient(135deg, #4285f4, #34a853, #fbbc05, #ea4335); }
+        .provider-openai { background: linear-gradient(135deg, #10a37f, #19c37d); }
+        .provider-anthropic { background: linear-gradient(135deg, #d96b6b, #ff8a80); }
+        .provider-alibaba { background: linear-gradient(135deg, #ff6a00, #ee0979); }
+        .provider-openrouter { background: linear-gradient(135deg, #8e44ad, #3498db); }
+
+        .provider-info {
+            flex: 1;
+        }
+
+        .provider-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .provider-models {
+            font-size: 0.75rem;
+            color: #a0aec0;
+            margin-top: 0.1rem;
+        }
+
+        .provider-status {
+            font-size: 0.7rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 10px;
+            background: #2d3748;
+        }
+
+        .provider-status.connected {
+            background: #48bb78;
+            color: white;
+        }
+
+        .provider-status.disconnected {
+            background: #e53e3e;
+            color: white;
+        }
+
+        .content-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .content-header {
+            padding: 1rem;
+            border-bottom: 1px solid #2d3748;
+            background: rgba(26, 32, 44, 0.9);
+        }
+
+        .provider-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .provider-main-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .provider-details {
+            flex: 1;
+        }
+
+        .provider-main-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .provider-main-description {
+            font-size: 0.9rem;
+            color: #a0aec0;
+            margin-bottom: 0.5rem;
+        }
+
+        .provider-stats {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.8rem;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .content-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+        }
+
+        .tabs {
+            display: flex;
+            background: rgba(26, 32, 44, 0.9);
+            border-bottom: 1px solid #2d3748;
+        }
+
+        .tab {
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            font-size: 0.9rem;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .tab.active {
+            border-bottom: 2px solid #667eea;
+            color: #667eea;
+        }
+
+        .tab:hover:not(.active) {
+            background: rgba(74, 85, 104, 0.3);
+        }
+
+        .tab-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+        }
+
+        .config-form {
+            background: rgba(18, 18, 18, 0.7);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #e2e8f0;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #2d3748;
+            border-radius: 6px;
+            background: rgba(26, 32, 44, 0.8);
+            color: #e2e8f0;
+            font-family: inherit;
+            font-size: 0.9rem;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group input[type="checkbox"] {
+            width: auto;
+            margin-right: 0.5rem;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+        }
+
+        .checkbox-group label {
+            margin-bottom: 0;
+            margin-left: 0.5rem;
+            font-weight: normal;
+        }
+
+        .models-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .model-card {
+            background: rgba(26, 32, 44, 0.8);
+            border-radius: 8px;
+            padding: 1rem;
+            border: 1px solid #2d3748;
+            transition: all 0.2s;
+        }
+
+        .model-card:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .model-card.selected {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .model-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .model-name {
+            font-weight: 600;
+            font-size: 1rem;
+            color: #667eea;
+        }
+
+        .model-version {
+            font-size: 0.8rem;
+            color: #a0aec0;
+            background: #2d3748;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+        }
+
+        .model-description {
+            font-size: 0.85rem;
+            color: #cbd5e0;
+            margin-bottom: 1rem;
+            line-height: 1.4;
+        }
+
+        .model-capabilities {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .capability-tag {
+            font-size: 0.7rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+            background: #2d3748;
+            color: #a0aec0;
+        }
+
+        .model-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .model-cost {
+            font-size: 0.8rem;
+            color: #a0aec0;
+        }
+
+        .btn-select {
+            padding: 0.25rem 0.75rem;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: background 0.2s;
+        }
+
+        .btn-select:hover {
+            background: #5a67d8;
+        }
+
+        .btn-select.selected {
+            background: #48bb78;
+        }
+
+        .validation-result {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        .validation-success {
+            background: rgba(72, 187, 120, 0.1);
+            border: 1px solid #48bb78;
+            color: #68d391;
+        }
+
+        .validation-error {
+            background: rgba(229, 62, 62, 0.1);
+            border: 1px solid #e53e3e;
+            color: #fc8181;
+        }
+
+        .validation-loading {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid #3b82f6;
+            color: #90cdf4;
+        }
+
+        .agent-assignment {
+            background: rgba(18, 18, 18, 0.7);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .agent-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .agent-item {
+            background: rgba(26, 32, 44, 0.8);
+            border-radius: 8px;
+            padding: 1rem;
+            border: 1px solid #2d3748;
+        }
+
+        .agent-item.assigned {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .agent-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .agent-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
+
+        .agent-atlas { background: linear-gradient(135deg, #667eea, #764ba2); }
+        .agent-helios { background: linear-gradient(135deg, #f093fb, #f5576c); }
+        .agent-nova { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+        .agent-orion { background: linear-gradient(135deg, #43e97b, #38f9d7); }
+        .agent-krono { background: linear-gradient(135deg, #fa709a, #fee140); }
+        .agent-devops { background: linear-gradient(135deg, #a8edea, #fed6e3); }
+        .agent-securis { background: linear-gradient(135deg, #5ee7df, #b490ca); }
+
+        .agent-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .agent-role {
+            font-size: 0.75rem;
+            color: #a0aec0;
+        }
+
+        .agent-model-select {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #2d3748;
+            border-radius: 4px;
+            background: rgba(26, 32, 44, 0.8);
+            color: #e2e8f0;
+            font-family: inherit;
+            font-size: 0.8rem;
+        }
+
+        .agent-model-select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .empty-state {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 200px;
+            color: #718096;
+            font-style: italic;
+        }
+
+        /* Scrollbar personalizado */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #1a202c;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #2d3748;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4a5568;
+        }
+    </style>
+</head>
+<body>
+    <div class="llm-manager-container">
+        <div class="header">
+            <h1>🧠 Gestión de Modelos de Lenguaje (LLMs)</h1>
+            <div class="header-actions">
+                <button class="btn btn-secondary" id="refreshBtn">🔄 Refrescar</button>
+                <button class="btn btn-primary" id="saveBtn">💾 Guardar Configuración</button>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="sidebar">
+                <ul class="provider-list">
+                    <li class="provider-item active" data-provider="google">
+                        <div class="provider-icon provider-google">G</div>
+                        <div class="provider-info">
+                            <div class="provider-name">Google Gemini</div>
+                            <div class="provider-models">5 modelos disponibles</div>
+                        </div>
+                        <div class="provider-status connected">✅</div>
+                    </li>
+                    <li class="provider-item" data-provider="openai">
+                        <div class="provider-icon provider-openai">O</div>
+                        <div class="provider-info">
+                            <div class="provider-name">OpenAI</div>
+                            <div class="provider-models">3 modelos disponibles</div>
+                        </div>
+                        <div class="provider-status disconnected">❌</div>
+                    </li>
+                    <li class="provider-item" data-provider="anthropic">
+                        <div class="provider-icon provider-anthropic">A</div>
+                        <div class="provider-info">
+                            <div class="provider-name">Anthropic Claude</div>
+                            <div class="provider-models">4 modelos disponibles</div>
+                        </div>
+                        <div class="provider-status disconnected">❌</div>
+                    </li>
+                    <li class="provider-item" data-provider="alibaba">
+                        <div class="provider-icon provider-alibaba">Q</div>
+                        <div class="provider-info">
+                            <div class="provider-name">Alibaba Qwen</div>
+                            <div class="provider-models">2 modelos disponibles</div>
+                        </div>
+                        <div class="provider-status connected">✅</div>
+                    </li>
+                    <li class="provider-item" data-provider="openrouter">
+                        <div class="provider-icon provider-openrouter">R</div>
+                        <div class="provider-info">
+                            <div class="provider-name">OpenRouter</div>
+                            <div class="provider-models">15+ modelos gratuitos</div>
+                        </div>
+                        <div class="provider-status connected">✅</div>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="content-area">
+                <div class="content-header">
+                    <div class="provider-header">
+                        <div class="provider-main-icon provider-google">G</div>
+                        <div class="provider-details">
+                            <div class="provider-main-name">Google Gemini</div>
+                            <div class="provider-main-description">Modelos de lenguaje multimodal de próxima generación de Google</div>
+                            <div class="provider-stats">
+                                <div class="stat-item">
+                                    <span>🎯</span>
+                                    <span>Proveedor Principal</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span>⚙️</span>
+                                    <span>5 Modelos Disponibles</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span>⚡</span>
+                                    <span>Conectado</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tabs">
+                    <div class="tab active" data-tab="configuration">Configuración</div>
+                    <div class="tab" data-tab="models">Modelos Disponibles</div>
+                    <div class="tab" data-tab="agents">Asignación de Agentes</div>
+                </div>
+
+                <div class="content-body">
+                    <div class="tab-content" id="configuration-tab">
+                        <div class="config-form">
+                            <h3>🔑 Configuración de API</h3>
+                            <p style="margin: 0.5rem 0 1.5rem 0; color: #a0aec0; font-size: 0.9rem;">
+                                Configura las claves de API para cada proveedor de modelos de lenguaje
+                            </p>
+
+                            <div class="form-group">
+                                <label for="apiKey">Clave de API Secreta:</label>
+                                <input type="password" id="apiKey" placeholder="Ingresa tu clave de API secreta...">
+                                <p style="margin-top: 0.5rem; font-size: 0.8rem; color: #718096;">
+                                    ⚠️ La clave se almacenará encriptada localmente
+                                </p>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="modelName">Modelo por Defecto:</label>
+                                <select id="modelName">
+                                    <option value="gemini-1.5-pro">gemini-1.5-pro (Recomendado)</option>
+                                    <option value="gemini-1.5-flash">gemini-1.5-flash (Rápido)</option>
+                                    <option value="gemini-1.0-pro">gemini-1.0-pro (Estable)</option>
+                                    <option value="gemini-2.0-ultra">gemini-2.0-ultra (Experimental)</option>
+                                    <option value="gemini-1.5-pro-vision">gemini-1.5-pro-vision (Multimodal)</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <div class="checkbox-group">
+                                    <input type="checkbox" id="defaultProvider" checked>
+                                    <label for="defaultProvider">Usar como proveedor principal para todos los agentes</label>
+                                </div>
+                                <p style="margin-top: 0.5rem; font-size: 0.8rem; color: #718096;">
+                                    Si está desactivado, podrás asignar diferentes modelos a cada agente individualmente
+                                </p>
+                            </div>
+
+                            <div class="form-group">
+                                <button class="btn btn-primary" id="validateApiKeyBtn" style="width: 100%;">
+                                    🔍 Validar Clave de API
+                                </button>
+                            </div>
+
+                            <div class="validation-result validation-loading" id="validationResult" style="display: none;">
+                                Verificando clave de API...
+                            </div>
+                        </div>
+
+                        <div class="config-form">
+                            <h3>⚙️ Configuración Avanzada</h3>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin: 0.5rem 0 1.5rem 0;">
+                                <p style="color: #a0aec0; font-size: 0.9rem; margin: 0;">
+                                    Activa para anular la configuración por defecto y personalizar los parámetros.
+                                </p>
+                                <div class="checkbox-group">
+                                    <label for="enableAdvancedSettings" style="margin-right: 0.5rem; font-weight: 500;">Habilitar Controles</label>
+                                    <input type="checkbox" id="enableAdvancedSettings">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="temperature">Temperatura Creativa (0.0 - 1.0):</label>
+                                <input type="range" id="temperature" min="0" max="1" step="0.1" value="0.7" disabled>
+                                <div style="display: flex; justify-content: space-between; margin-top: 0.5rem;">
+                                    <span style="font-size: 0.8rem; color: #718096;">Preciso</span>
+                                    <span id="temperatureValue" style="font-weight: 500;">0.7</span>
+                                    <span style="font-size: 0.8rem; color: #718096;">Creativo</span>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="maxTokens">Máximo de Tokens por Respuesta:</label>
+                                <input type="number" id="maxTokens" value="4096" min="100" max="32768" disabled>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="timeout">Tiempo Límite (segundos):</label>
+                                <input type="number" id="timeout" value="300" min="30" max="1800" disabled>
+                            </div>
+
+                            <div class="form-group">
+                                <div class="checkbox-group">
+                                    <input type="checkbox" id="retryOnError" checked disabled>
+                                    <label for="retryOnError">Reintentar automáticamente en caso de error</label>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <div class="checkbox-group">
+                                    <input type="checkbox" id="fallbackModels" checked disabled>
+                                    <label for="fallbackModels">Usar modelos alternativos como fallback</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-content" id="models-tab" style="display: none;">
+                        <h3>🤖 Modelos Disponibles</h3>
+                        <p style="margin: 0.5rem 0 1.5rem 0; color: #a0aec0; font-size: 0.9rem;">
+                            Selecciona el modelo más apropiado para tus necesidades de desarrollo
+                        </p>
+
+                        <div class="config-form" style="margin-top: 1.5rem;">
+                            <h4>➕ Agregar Modelo Manualmente</h4>
+                            <div class="form-group" style="margin-top: 1rem;">
+                                <label for="customModelNameInput">Nombre del Modelo Personalizado:</label>
+                                <input type="text" id="customModelNameInput" placeholder="Ej: mi-modelo-personalizado-v1">
+                            </div>
+                            <button class="btn btn-secondary" id="addCustomModelBtn" style="width: 100%;">Agregar Modelo</button>
+                        </div>
+
+                        <div class="models-list">
+                            <div class="model-card selected">
+                                <div class="model-header">
+                                    <div class="model-name">gemini-1.5-pro</div>
+                                    <div class="model-version">v1.5</div>
+                                </div>
+                                <div class="model-description">
+                                    Modelo multimodal avanzado con capacidad de razonamiento complejo, 
+                                    ideal para tareas de desarrollo de software y arquitectura.
+                                </div>
+                                <div class="model-capabilities">
+                                    <div class="capability-tag">Multimodal</div>
+                                    <div class="capability-tag">Razonamiento</div>
+                                    <div class="capability-tag">Codificación</div>
+                                    <div class="capability-tag">Análisis</div>
+                                </div>
+                                <div class="model-actions">
+                                    <div class="model-cost">₡0.0075/1K tokens</div>
+                                    <button class="btn-select selected">✅ Seleccionado</button>
+                                </div>
+                            </div>
+
+                            <div class="model-card">
+                                <div class="model-header">
+                                    <div class="model-name">gemini-1.5-flash</div>
+                                    <div class="model-version">v1.5</div>
+                                </div>
+                                <div class="model-description">
+                                    Versión rápida y eficiente del modelo, ideal para tareas simples 
+                                    y respuestas rápidas con menor costo computacional.
+                                </div>
+                                <div class="model-capabilities">
+                                    <div class="capability-tag">Rápido</div>
+                                    <div class="capability-tag">Eficiente</div>
+                                    <div class="capability-tag">Bajo costo</div>
+                                    <div class="capability-tag">Simple</div>
+                                </div>
+                                <div class="model-actions">
+                                    <div class="model-cost">₡0.0003/1K tokens</div>
+                                    <button class="btn-select">Seleccionar</button>
+                                </div>
+                            </div>
+
+                            <div class="model-card">
+                                <div class="model-header">
+                                    <div class="model-name">gemini-2.0-ultra</div>
+                                    <div class="model-version">v2.0</div>
+                                </div>
+                                <div class="model-description">
+                                    Modelo experimental de próxima generación con capacidades 
+                                    superiores de razonamiento y generación de código.
+                                </div>
+                                <div class="model-capabilities">
+                                    <div class="capability-tag">Experimental</div>
+                                    <div class="capability-tag">Ultra</div>
+                                    <div class="capability-tag">Avanzado</div>
+                                    <div class="capability-tag">Costoso</div>
+                                </div>
+                                <div class="model-actions">
+                                    <div class="model-cost">₡0.015/1K tokens</div>
+                                    <button class="btn-select">Seleccionar</button>
+                                </div>
+                            </div>
+
+                            <div class="model-card">
+                                <div class="model-header">
+                                    <div class="model-name">gemini-1.0-pro</div>
+                                    <div class="model-version">v1.0</div>
+                                </div>
+                                <div class="model-description">
+                                    Versión estable y probada del modelo, ideal para producción 
+                                    y tareas críticas donde la estabilidad es prioritaria.
+                                </div>
+                                <div class="model-capabilities">
+                                    <div class="capability-tag">Estable</div>
+                                    <div class="capability-tag">Probado</div>
+                                    <div class="capability-tag">Producción</div>
+                                    <div class="capability-tag">Confiable</div>
+                                </div>
+                                <div class="model-actions">
+                                    <div class="model-cost">₡0.005/1K tokens</div>
+                                    <button class="btn-select">Seleccionar</button>
+                                </div>
+                            </div>
+
+                            <div class="model-card">
+                                <div class="model-header">
+                                    <div class="model-name">gemini-1.5-pro-vision</div>
+                                    <div class="model-version">v1.5</div>
+                                </div>
+                                <div class="model-description">
+                                    Versión multimodal especializada en análisis de imágenes y 
+                                    contenido visual, útil para diseño y documentación visual.
+                                </div>
+                                <div class="model-capabilities">
+                                    <div class="capability-tag">Multimodal</div>
+                                    <div class="capability-tag">Visión</div>
+                                    <div class="capability-tag">Análisis</div>
+                                    <div class="capability-tag">Diseño</div>
+                                </div>
+                                <div class="model-actions">
+                                    <div class="model-cost">₡0.01/1K tokens</div>
+                                    <button class="btn-select">Seleccionar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-content" id="agents-tab" style="display: none;">
+                        <h3>👥 Asignación Individual de Modelos por Agente</h3>
+                        <p style="margin: 0.5rem 0 1.5rem 0; color: #a0aec0; font-size: 0.9rem;">
+                            Asigna modelos específicos a cada agente para optimizar su rendimiento según sus especialidades
+                        </p>
+
+                        <div class="agent-assignment">
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="individualAssignment" disabled>
+                                <label for="individualAssignment">Habilitar asignación individual de modelos (requiere desactivar "Proveedor Principal")</label>
+                            </div>
+                        </div>
+
+                        <div class="agent-list">
+                            <div class="agent-item assigned">
+                                <div class="agent-header">
+                                    <div class="agent-avatar agent-atlas">A</div>
+                                    <div class="agent-info">
+                                        <div class="agent-name">Atlas</div>
+                                        <div class="agent-role">Arquitecto de Sistemas</div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="atlasModel">Modelo LLM:</label>
+                                    <select class="agent-model-select" id="atlasModel" disabled>
+                                        <option value="gemini-1.5-pro" selected>gemini-1.5-pro (Recomendado)</option>
+                                        <option value="gemini-1.5-flash">gemini-1.5-flash</option>
+                                        <option value="gemini-1.0-pro">gemini-1.0-pro</option>
+                                        <option value="gemini-2.0-ultra">gemini-2.0-ultra</option>
+                                        <option value="gemini-1.5-pro-vision">gemini-1.5-pro-vision</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="agent-item">
+                                <div class="agent-header">
+                                    <div class="agent-avatar agent-helios">H</div>
+                                    <div class="agent-info">
+                                        <div class="agent-name">Helios</div>
+                                        <div class="agent-role">Desarrollador Backend</div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="heliosModel">Modelo LLM:</label>
+                                    <select class="agent-model-select" id="heliosModel" disabled>
+                                        <option value="gemini-1.5-pro">gemini-1.5-pro</option>
+                                        <option value="gemini-1.5-flash" selected>gemini-1.5-flash (Rápido)</option>
+                                        <option value="gemini-1.0-pro">gemini-1.0-pro</option>
+                                        <option value="gemini-2.0-ultra">gemini-2.0-ultra</option>
+                                        <option value="gemini-1.5-pro-vision">gemini-1.5-pro-vision</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="agent-item">
+                                <div class="agent-header">
+                                    <div class="agent-avatar agent-nova">N</div>
+                                    <div class="agent-info">
+                                        <div class="agent-name">Nova</div>
+                                        <div class="agent-role">Desarrolladora Frontend</div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="novaModel">Modelo LLM:</label>
+                                    <select class="agent-model-select" id="novaModel" disabled>
+                                        <option value="gemini-1.5-pro">gemini-1.5-pro</option>
+                                        <option value="gemini-1.5-flash" selected>gemini-1.5-flash (Rápido)</option>
+                                        <option value="gemini-1.0-pro">gemini-1.0-pro</option>
+                                        <option value="gemini-2.0-ultra">gemini-2.0-ultra</option>
+                                        <option value="gemini-1.5-pro-vision">gemini-1.5-pro-vision</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="agent-item">
+                                <div class="agent-header">
+                                    <div class="agent-avatar agent-orion">O</div>
+                                    <div class="agent-info">
+                                        <div class="agent-name">Orion</div>
+                                        <div class="agent-role">Ingeniero de Pruebas</div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="orionModel">Modelo LLM:</label>
+                                    <select class="agent-model-select" id="orionModel" disabled>
+                                        <option value="gemini-1.5-pro">gemini-1.5-pro</option>
+                                        <option value="gemini-1.5-flash" selected>gemini-1.5-flash (Rápido)</option>
+                                        <option value="gemini-1.0-pro">gemini-1.0-pro</option>
+                                        <option value="gemini-2.0-ultra">gemini-2.0-ultra</option>
+                                        <option value="gemini-1.5-pro-vision">gemini-1.5-pro-vision</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="agent-item">
+                                <div class="agent-header">
+                                    <div class="agent-avatar agent-krono">K</div>
+                                    <div class="agent-info">
+                                        <div class="agent-name">Krono</div>
+                                        <div class="agent-role">Project Manager</div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="kronoModel">Modelo LLM:</label>
+                                    <select class="agent-model-select" id="kronoModel" disabled>
+                                        <option value="gemini-1.5-pro">gemini-1.5-pro</option>
+                                        <option value="gemini-1.5-flash" selected>gemini-1.5-flash (Rápido)</option>
+                                        <option value="gemini-1.0-pro">gemini-1.0-pro</option>
+                                        <option value="gemini-2.0-ultra">gemini-2.0-ultra</option>
+                                        <option value="gemini-1.5-pro-vision">gemini-1.5-pro-vision</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="agent-item">
+                                <div class="agent-header">
+                                    <div class="agent-avatar agent-devops">D</div>
+                                    <div class="agent-info">
+                                        <div class="agent-name">DevOps</div>
+                                        <div class="agent-role">Especialista DevOps</div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="devopsModel">Modelo LLM:</label>
+                                    <select class="agent-model-select" id="devopsModel" disabled>
+                                        <option value="gemini-1.5-pro">gemini-1.5-pro</option>
+                                        <option value="gemini-1.5-flash" selected>gemini-1.5-flash (Rápido)</option>
+                                        <option value="gemini-1.0-pro">gemini-1.0-pro</option>
+                                        <option value="gemini-2.0-ultra">gemini-2.0-ultra</option>
+                                        <option value="gemini-1.5-pro-vision">gemini-1.5-pro-vision</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="agent-item">
+                                <div class="agent-header">
+                                    <div class="agent-avatar agent-securis">S</div>
+                                    <div class="agent-info">
+                                        <div class="agent-name">Securis</div>
+                                        <div class="agent-role">Especialista en Seguridad</div>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="securisModel">Modelo LLM:</label>
+                                    <select class="agent-model-select" id="securisModel" disabled>
+                                        <option value="gemini-1.5-pro">gemini-1.5-pro</option>
+                                        <option value="gemini-1.5-flash" selected>gemini-1.5-flash (Rápido)</option>
+                                        <option value="gemini-1.0-pro">gemini-1.0-pro</option>
+                                        <option value="gemini-2.0-ultra">gemini-2.0-ultra</option>
+                                        <option value="gemini-1.5-pro-vision">gemini-1.5-pro-vision</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../renderer/components/llm-manager.js"></script>
+    <script src="./llm-manager.js"></script>
+</body>
+</html>
+
+</final_file_content>
+
+IMPORTANT: For any future changes to this file, use the final_file_content shown above as your reference. This content reflects the current state of the file, including any auto-formatting (e.g., if you used single quotes but the formatter converted them to double quotes). Always base your SEARCH/REPLACE operations on this final version to ensure accuracy.
+
+
+<environment_details>
+# VSCode Visible Files
+windows_app/src/renderer/components/llm-manager.html
+
+# VSCode Open Tabs
+requirements.txt
+.env
+configs/llm_config.py
+agents/project_agents.py
+tasks/project_tasks.py
+tools/custom_tools.py
+scripts/verify_installation.py
+examples/ejemplo_nuevo_proyecto.py
+scripts/test_project_creation.py
+DEPLOYMENT_STATUS.md
+scripts/verify_crewai_framework.py
+scripts/test_agents_workspace.py
+CREWAI_FRAMEWORK_STATUS.md
+README.md
+windows_app/src/renderer/agent-window.html
+windows_app/src/renderer/agent-window.js
+windows_app/tailwind.config.js
+windows_app/README.md
+windows_app/electron-builder.json
+windows_app/scripts/setup-app.js
+windows_app/USAGE_GUIDE.md
+WINDOWS_APP_DEPLOYMENT_STATUS.md
+windows_app/scripts/verify-app.js
+windows_app/src/renderer/test.html
+windows_app/start-test.js
+windows_app/package.json
+windows_app/README_APP.md
+windows_app/TROUBLESHOOTING.md
+windows_app/src/main/main.js
+windows_app/src/renderer/index.html
+windows_app/src/renderer/main.js
+windows_app/src/renderer/agent-window.html
+windows_app/src/renderer/agent-window.js
+windows_app/tailwind.config.js
+windows_app/README.md
+windows_app/electron-builder.json
+windows_app/scripts/setup-app.js
+windows_app/USAGE_GUIDE.md
+WINDOWS_APP_DEPLOYMENT_STATUS.md
+windows_app/scripts/verify-app.js
+windows_app/src/renderer/test.html
+windows_app/start-test.js
+windows_app/package.json
+windows_app/README_APP.md
+windows_app/TROUBLESHOOTING.md
+windows_app/src/main/main.js
+windows_app/src/renderer/index.html
+windows_app/src/renderer/main.js
+windows_app/src/renderer/components/llm-manager.html
+main.py
+utils/helpers.py
+configs/logging_config.py
+tests/test_project_setup.py
+examples/ejemplo_sistema_login.py
+scripts/setup_project.py
+configs/documentation_config.py
+
+# Current Time
+29/8/2025, 3:43:37 p. m. (America/Caracas, UTC-4:00)
+
+# Context Window Usage
+130.882 / 1000K tokens used (13%)
+
+# Current Mode
+PLAN MODE
+In this mode you should focus on information gathering, asking questions, and architecting a solution. Once you have a plan, use the plan_mode_respond tool to engage in a conversational back and forth with the user. Do not use the plan_mode_respond tool until you've gathered all the information you need e.g. with read_file or ask_followup_question.
+(Remember: If it seems the user wants you to use tools only available in Act Mode, you should ask the user to "toggle to Act mode" (use those words) - they will have to manually do this themselves with the Plan/Act toggle button below. You do not have the ability to switch to Act Mode yourself, and must wait for the user to do it themselves once they are satisfied with the plan. You also cannot present an option to toggle to Act mode, as this will be something you need to direct the user to do manually themselves.)
+</environment_details>
